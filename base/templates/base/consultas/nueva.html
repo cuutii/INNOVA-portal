@@ -1,0 +1,44 @@
+{% extends "index.html" %}
+{% block content %}
+{% load i18n %}
+
+<section class="oh-wrapper oh-main__topbar">
+  <div class="oh-main__titlebar oh-main__titlebar--left">
+    <h1 class="oh-main__titlebar-title fw-bold">{% trans "Nueva consulta" %}</h1>
+  </div>
+  <div class="oh-main__titlebar oh-main__titlebar--right">
+    <a class="oh-btn oh-btn--secondary oh-btn--sm" href="{% url 'mis-consultas' %}">← {% trans "Volver" %}</a>
+  </div>
+</section>
+
+<div class="oh-wrapper">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:24px;">
+        <form method="post">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label fw-bold" for="asunto">{% trans "Asunto" %}</label>
+            <input class="form-control" type="text" id="asunto" name="asunto"
+                   maxlength="200" required
+                   placeholder="{% trans 'Ej.: Duda sobre mi recibo de noviembre' %}">
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold" for="mensaje">{% trans "Mensaje" %}</label>
+            <textarea class="form-control" id="mensaje" name="mensaje" rows="6" required
+                      placeholder="{% trans 'Escribí tu consulta acá...' %}"></textarea>
+          </div>
+          <div class="d-flex justify-content-end gap-2">
+            <a class="oh-btn oh-btn--secondary" href="{% url 'mis-consultas' %}">
+              {% trans "Cancelar" %}
+            </a>
+            <button type="submit" class="oh-btn oh-btn--primary">
+              📨 {% trans "Enviar consulta" %}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

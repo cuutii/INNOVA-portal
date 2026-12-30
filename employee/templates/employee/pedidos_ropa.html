@@ -1,0 +1,233 @@
+{% extends "index.html" %}
+{% load static i18n %}
+
+{% block content %}
+    <style>
+        .rp-page {
+            min-height: calc(100vh - 80px);
+            margin: -24px;
+            padding: 24px;
+            background: #f8fafc;
+        }
+        .dark .rp-page {
+            background: #000000;
+        }
+        .rp-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .rp-header h1 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 22px;
+        }
+        .rp-header__date {
+            margin-top: 2px;
+            font-size: 13px;
+            opacity: 0.6;
+        }
+        .rp-stats {
+            display: flex;
+            gap: 10px;
+        }
+        .rp-stat {
+            padding: 8px 14px;
+            border: 1px solid rgba(128, 128, 128, 0.12);
+            border-radius: 10px;
+            background: #ffffff;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .dark .rp-stat {
+            border-color: rgba(255, 255, 255, 0.07);
+            background: #242424;
+        }
+        .rp-stat--amber { color: #92400e; }
+        .dark .rp-stat--amber { color: #fde68a; }
+        .rp-card {
+            overflow: hidden;
+            border: 1px solid rgba(128, 128, 128, 0.12);
+            border-radius: 14px;
+            background: #ffffff;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.05);
+        }
+        .dark .rp-card {
+            border-color: rgba(255, 255, 255, 0.07);
+            background: #242424;
+        }
+        .rp-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+        .rp-table th {
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(128, 128, 128, 0.12);
+            background: rgba(128, 128, 128, 0.04);
+            font-size: 11px;
+            letter-spacing: 0.05em;
+            text-align: left;
+            text-transform: uppercase;
+            opacity: 0.7;
+        }
+        .rp-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid rgba(128, 128, 128, 0.07);
+            vertical-align: top;
+        }
+        .rp-table tr:last-child td { border-bottom: none; }
+        .rp-table tr:hover td { background: rgba(128, 128, 128, 0.03); }
+        .rp-emp {
+            font-weight: 700;
+        }
+        .rp-detail {
+            margin-top: 3px;
+            font-size: 12px;
+            opacity: 0.6;
+        }
+        .rp-badge {
+            display: inline-flex;
+            padding: 3px 9px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .rp-badge--requested { background: #fef3c7; color: #92400e; }
+        .rp-badge--approved  { background: #dcfce7; color: #166534; }
+        .rp-badge--rejected  { background: #fee2e2; color: #991b1b; }
+        .rp-badge--tipo      { background: #dbeafe; color: #1e40af; }
+        .dark .rp-badge--requested { background: #78350f; color: #fde68a; }
+        .dark .rp-badge--approved  { background: #14532d; color: #bbf7d0; }
+        .dark .rp-badge--rejected  { background: #7f1d1d; color: #fca5a5; }
+        .dark .rp-badge--tipo      { background: #1e3a8a; color: #bfdbfe; }
+        .rp-when {
+            white-space: nowrap;
+            font-size: 12px;
+            opacity: 0.7;
+        }
+        .rp-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .rp-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .rp-btn--ok   { background: #16a34a; color: #fff; }
+        .rp-btn--no   { background: #dc2626; color: #fff; }
+        .rp-btn:hover { opacity: 0.88; }
+        .rp-decision {
+            font-size: 12px;
+            opacity: 0.75;
+        }
+        .rp-empty {
+            padding: 40px 16px;
+            font-size: 13px;
+            text-align: center;
+            opacity: 0.5;
+        }
+        .rp-note-input {
+            width: 100%;
+            max-width: 220px;
+            margin-bottom: 6px;
+            padding: 5px 8px;
+            border: 1px solid rgba(128, 128, 128, 0.25);
+            border-radius: 6px;
+            background: transparent;
+            color: inherit;
+            font-size: 12px;
+        }
+        @media (max-width: 800px) {
+            .rp-table thead { display: none; }
+            .rp-table, .rp-table tbody, .rp-table tr, .rp-table td { display: block; width: 100%; }
+            .rp-table tr { border-bottom: 6px solid rgba(128, 128, 128, 0.08); }
+            .rp-table td { border-bottom: none; }
+        }
+    </style>
+
+    <div class="rp-page">
+        <div class="rp-header">
+            <div>
+                <h1>{% trans "Clothing Requests" %}</h1>
+                <div class="rp-header__date">{% trans "Size changes and uniform pickups requested from the employee panel" %}</div>
+            </div>
+            <div class="rp-stats">
+                <div class="rp-stat rp-stat--amber">{{ pendientes }} {% trans "pending" %}</div>
+                <div class="rp-stat">{{ total }} {% trans "total" %}</div>
+            </div>
+        </div>
+
+        <div class="rp-card">
+            {% if filas %}
+                <table class="rp-table">
+                    <thead>
+                        <tr>
+                            <th>{% trans "Employee" %}</th>
+                            <th>{% trans "Type" %}</th>
+                            <th>{% trans "Requested" %}</th>
+                            <th>{% trans "Status" %}</th>
+                            <th>{% trans "Action" %}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for f in filas %}
+                            <tr>
+                                <td>
+                                    <div class="rp-emp">{{ f.empleado }}</div>
+                                    {% if f.detalle %}
+                                        <div class="rp-detail">{{ f.detalle }}</div>
+                                    {% endif %}
+                                    {% if f.tallas %}
+                                        <div class="rp-detail">{{ f.tallas }}</div>
+                                    {% endif %}
+                                </td>
+                                <td><span class="rp-badge rp-badge--tipo">{{ f.tipo_lbl }}</span></td>
+                                <td class="rp-when">{{ f.fecha }}</td>
+                                <td>
+                                    <span class="rp-badge rp-badge--{{ f.pedido.estado }}">{{ f.estado_lbl }}</span>
+                                    {% if f.decision %}
+                                        <div class="rp-decision">{{ f.decision }}{% if f.decidio %} · {{ f.decidio }}{% endif %}</div>
+                                    {% endif %}
+                                    {% if f.nota %}
+                                        <div class="rp-detail">“{{ f.nota }}”</div>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if f.pedido.estado == "requested" %}
+                                        <form method="post" action="{% url 'decidir-pedido-ropa' f.pedido.id 'aprobar' %}">
+                                            {% csrf_token %}
+                                            <input class="rp-note-input" type="text" name="nota" placeholder="{% trans 'Note (optional)' %}" />
+                                            <div class="rp-actions">
+                                                <button type="submit" class="rp-btn rp-btn--ok">{% trans "Approve" %}</button>
+                                            </div>
+                                        </form>
+                                        <form method="post" action="{% url 'decidir-pedido-ropa' f.pedido.id 'rechazar' %}" style="margin-top:6px;">
+                                            {% csrf_token %}
+                                            <input class="rp-note-input" type="text" name="nota" placeholder="{% trans 'Note (optional)' %}" />
+                                            <div class="rp-actions">
+                                                <button type="submit" class="rp-btn rp-btn--no">{% trans "Reject" %}</button>
+                                            </div>
+                                        </form>
+                                    {% else %}
+                                        <span class="rp-when">—</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="rp-empty">{% trans "No clothing requests yet." %}</div>
+            {% endif %}
+        </div>
+    </div>
+{% endblock content %}

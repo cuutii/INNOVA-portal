@@ -1,0 +1,70 @@
+{% extends "index.html" %}
+{% block content %}
+{% load i18n %}
+
+<section class="oh-wrapper oh-main__topbar">
+  <div class="oh-main__titlebar oh-main__titlebar--left">
+    <h1 class="oh-main__titlebar-title fw-bold">{% trans "Mis consultas" %}</h1>
+  </div>
+  <div class="oh-main__titlebar oh-main__titlebar--right">
+    <span class="oh-badge oh-badge--secondary me-2">{% trans "Total" %}: {{ total }}</span>
+    <span class="oh-badge oh-badge--warning me-2">{% trans "Pendientes" %}: {{ pendientes }}</span>
+    <a class="oh-btn oh-btn--primary oh-btn--sm" href="{% url 'consulta-nueva' %}">
+      ✉️ {% trans "Nueva consulta" %}
+    </a>
+  </div>
+</section>
+
+<div class="oh-wrapper">
+  {% if consultas %}
+  <div class="oh-sticky-table">
+    <div class="oh-sticky-table__table">
+      <div class="oh-sticky-table__thead">
+        <div class="oh-sticky-table__tr">
+          <div class="oh-sticky-table__th">{% trans "Fecha" %}</div>
+          <div class="oh-sticky-table__th">{% trans "Asunto" %}</div>
+          <div class="oh-sticky-table__th">{% trans "Estado" %}</div>
+          <div class="oh-sticky-table__th">{% trans "Acciones" %}</div>
+        </div>
+      </div>
+      <div class="oh-sticky-table__tbody">
+        {% for c in consultas %}
+        <div class="oh-sticky-table__tr">
+          <div class="oh-sticky-table__td">{{ c.created_at|date:"d/m/Y H:i" }}</div>
+          <div class="oh-sticky-table__td fw-bold">{{ c.asunto }}</div>
+          <div class="oh-sticky-table__td">
+            {% if c.estado == "pendiente" %}
+              <span class="oh-badge oh-badge--warning">⏳ {% trans "Pendiente" %}</span>
+            {% else %}
+              <span class="oh-badge oh-badge--success">✅ {% trans "Respondida" %}</span>
+            {% endif %}
+          </div>
+          <div class="oh-sticky-table__td">
+            <a class="oh-btn oh-btn--secondary oh-btn--sm me-1"
+               href="{% url 'consulta-detalle' c.id %}">{% trans "Ver" %}</a>
+            {% if c.estado == "pendiente" %}
+            <form method="post" action="{% url 'consulta-eliminar' c.id %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="oh-btn oh-btn--danger oh-btn--sm"
+                      onclick="return confirm('{% trans "¿Eliminar esta consulta?" %}')">
+                {% trans "Eliminar" %}
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="oh-empty">
+    <p class="oh-empty__title">{% trans "Todavía no tenés consultas." %}</p>
+    <p class="oh-empty__subtitle">{% trans "Si tenés una duda sobre tu sueldo, vacaciones o cualquier tema, escribinos." %}</p>
+    <a class="oh-btn oh-btn--primary oh-btn--sm mt-2" href="{% url 'consulta-nueva' %}">
+      ✉️ {% trans "Escribir una consulta" %}
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

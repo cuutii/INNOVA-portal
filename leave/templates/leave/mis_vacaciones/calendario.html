@@ -1,0 +1,144 @@
+{% extends "index.html" %}
+{% block content %}
+{% load static %}
+{% load i18n %}
+
+<section class="oh-wrapper oh-main__topbar">
+  <div class="oh-main__titlebar oh-main__titlebar--left">
+    <h1 class="oh-main__titlebar-title fw-bold">{% trans "Mis vacaciones" %}</h1>
+  </div>
+  <div class="oh-main__titlebar oh-main__titlebar--right">
+    <a class="oh-btn oh-btn--secondary oh-btn--sm me-1" href="?anio={{ anio|add:'-1' }}">← {{ anio|add:'-1' }}</a>
+    <span class="oh-badge oh-badge--secondary me-1">{{ anio }}</span>
+    <a class="oh-btn oh-btn--secondary oh-btn--sm me-3" href="?anio={{ anio|add:'1' }}">{{ anio|add:'1' }} →</a>
+    <a class="oh-btn oh-btn--primary oh-btn--sm" href="{% url 'solicitud-vacaciones' %}">
+      📅 {% trans "Pedir vacaciones" %}
+    </a>
+  </div>
+</section>
+
+{# Los mensajes los renderiza index.html (bloque global) #}
+
+<div class="oh-wrapper">
+
+  <!-- Saldo -->
+  <div class="row mb-3">
+    <div class="col-md-3">
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px;">
+        <small class="text-muted">{% trans "Tipo" %}</small>
+        <div class="fw-bold" style="color:#0F3F73;">{{ tipo.name|default:"—" }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px;">
+        <small class="text-muted">{% trans "Días por año" %}</small>
+        <div class="fw-bold" style="color:#0F3F73;">{{ saldo_total }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px;">
+        <small class="text-muted">{% trans "Aprobados" %}</small>
+        <div class="fw-bold" style="color:#1BB5A4;">{{ aprobados }}</div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:14px;">
+        <small class="text-muted">{% trans "Disponible" %}</small>
+        <div class="fw-bold" style="color:#0F3F73;">{{ disponible }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Leyenda -->
+  <div class="d-flex flex-wrap mb-3">
+    <span class="me-3"><span class="oh-dot oh-dot--small me-1" style="background-color:#1BB5A4"></span>
+      {% trans "Aprobado (OK)" %}</span>
+    <span class="me-3"><span class="oh-dot oh-dot--small me-1" style="background-color:#f59e0b"></span>
+      {% trans "Pendiente" %}</span>
+    <span class="me-3"><span class="oh-dot oh-dot--small me-1" style="background-color:#ef4444"></span>
+      {% trans "Rechazado" %}</span>
+  </div>
+
+  <!-- Calendario -->
+  <div class="row">
+    {% for mes in meses %}
+    <div class="col-xl-3 col-lg-4 col-md-6 mb-3">
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:12px;height:100%;">
+        <div class="fw-bold mb-2" style="color:#0F3F73;">{{ mes.nombre }}</div>
+        <div class="row g-1 text-center">
+          {% for dia in "1234567" %}
+          <div class="col" style="font-size:10px;color:#9ca3af;">
+            {% if forloop.counter == 1 %}L{% elif forloop.counter == 2 %}M{% elif forloop.counter == 3 %}X{% elif forloop.counter == 4 %}J{% elif forloop.counter == 5 %}V{% elif forloop.counter == 6 %}S{% else %}D{% endif %}
+          </div>
+          {% endfor %}
+        </div>
+        <div class="row g-1 text-center mt-1">
+          {% for semana in mes.semanas %}
+            {% for celda in semana %}
+            <div class="col" style="min-height:26px;">
+              {% if celda %}
+                {% if celda.estado == "aprobado" %}
+                <span title="{% trans 'Aprobado (OK)' %}" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#1BB5A4;color:#fff;font-size:12px;font-weight:700;">✓</span>
+                {% elif celda.estado == "pendiente" %}
+                <span title="{% trans 'Pendiente' %}" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#f59e0b;color:#fff;font-size:12px;font-weight:700;">…</span>
+                {% elif celda.estado == "rechazado" %}
+                <span title="{% trans 'Rechazado' %}" style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#ef4444;color:#fff;font-size:12px;font-weight:700;">✗</span>
+                {% else %}
+                  {% if celda.hoy %}
+                  <span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:2px solid #0F3F73;font-size:11px;">{{ celda.dia }}</span>
+                  {% else %}
+                  <span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;font-size:11px;{% if celda.es_pasado %}color:#cbd5e1{% endif %}">{{ celda.dia }}</span>
+                  {% endif %}
+                {% endif %}
+              {% endif %}
+            </div>
+            {% endfor %}
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- Solicitudes -->
+  <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:16px;">
+    <h5 class="fw-bold mb-3" style="color:#0F3F73;">{% trans "Mis solicitudes" %}</h5>
+    {% if filas %}
+    <div class="oh-sticky-table">
+      <div class="oh-sticky-table__table">
+        <div class="oh-sticky-table__thead">
+          <div class="oh-sticky-table__tr">
+            <div class="oh-sticky-table__th">{% trans "Días" %}</div>
+            <div class="oh-sticky-table__th">{% trans "Período" %}</div>
+            <div class="oh-sticky-table__th">{% trans "Solicitado" %}</div>
+            <div class="oh-sticky-table__th">{% trans "Estado" %}</div>
+          </div>
+        </div>
+        <div class="oh-sticky-table__tbody">
+          {% for fila in filas %}
+          <div class="oh-sticky-table__tr">
+            <div class="oh-sticky-table__td">{{ fila.solicitud.requested_days|floatformat:"0" }}</div>
+            <div class="oh-sticky-table__td">{{ fila.rango }}</div>
+            <div class="oh-sticky-table__td">{{ fila.solicitud.requested_date|date:"d/m/Y" }}</div>
+            <div class="oh-sticky-table__td">
+              {% if fila.solicitud.status == "approved" %}
+                <span style="color:#1BB5A4;font-weight:700;">✅ {{ fila.estado_lbl }}</span>
+              {% elif fila.solicitud.status == "requested" %}
+                <span style="color:#f59e0b;font-weight:700;">⏳ {{ fila.estado_lbl }}</span>
+              {% elif fila.solicitud.status == "rejected" %}
+                <span style="color:#ef4444;font-weight:700;">✗ {{ fila.estado_lbl }}</span>
+              {% else %}
+                {{ fila.estado_lbl }}
+              {% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <p class="text-muted mb-0">{% trans "Todavía no pediste vacaciones. ¡Elegí tus días!" %}</p>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

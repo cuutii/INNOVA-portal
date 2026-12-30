@@ -1,0 +1,69 @@
+{% extends "index.html" %}
+{% block content %}
+{% load i18n %}
+
+<section class="oh-wrapper oh-main__topbar">
+  <div class="oh-main__titlebar oh-main__titlebar--left">
+    <h1 class="oh-main__titlebar-title fw-bold">📋 {% trans "Consultas de empleados" %}</h1>
+  </div>
+  <div class="oh-main__titlebar oh-main__titlebar--right">
+    <span class="oh-badge oh-badge--secondary me-2">{% trans "Total" %}: {{ total }}</span>
+    <span class="oh-badge oh-badge--warning">{% trans "Pendientes" %}: {{ pendientes }}</span>
+  </div>
+</section>
+
+<div class="oh-wrapper">
+  <!-- Filtros -->
+  <div class="mb-3">
+    <a class="oh-btn oh-btn--secondary oh-btn--sm {% if not filtro %}active{% endif %}"
+       href="?">{% trans "Todas" %}</a>
+    <a class="oh-btn oh-btn--secondary oh-btn--sm {% if filtro == 'pendiente' %}active{% endif %}"
+       href="?estado=pendiente">{% trans "Pendientes" %}</a>
+    <a class="oh-btn oh-btn--secondary oh-btn--sm {% if filtro == 'respondida' %}active{% endif %}"
+       href="?estado=respondida">{% trans "Respondidas" %}</a>
+  </div>
+
+  {% if consultas %}
+  <div class="oh-sticky-table">
+    <div class="oh-sticky-table__table">
+      <div class="oh-sticky-table__thead">
+        <div class="oh-sticky-table__tr">
+          <div class="oh-sticky-table__th">{% trans "Fecha" %}</div>
+          <div class="oh-sticky-table__th">{% trans "Empleado" %}</div>
+          <div class="oh-sticky-table__th">{% trans "Asunto" %}</div>
+          <div class="oh-sticky-table__th">{% trans "Estado" %}</div>
+          <div class="oh-sticky-table__th">{% trans "Acciones" %}</div>
+        </div>
+      </div>
+      <div class="oh-sticky-table__tbody">
+        {% for c in consultas %}
+        <div class="oh-sticky-table__tr">
+          <div class="oh-sticky-table__td">{{ c.created_at|date:"d/m/Y H:i" }}</div>
+          <div class="oh-sticky-table__td">{{ c.employee.get_full_name|default:c.employee }}</div>
+          <div class="oh-sticky-table__td fw-bold">{{ c.asunto }}</div>
+          <div class="oh-sticky-table__td">
+            {% if c.estado == "pendiente" %}
+              <span class="oh-badge oh-badge--warning">⏳ {% trans "Pendiente" %}</span>
+            {% else %}
+              <span class="oh-badge oh-badge--success">✅ {% trans "Respondida" %}</span>
+            {% endif %}
+          </div>
+          <div class="oh-sticky-table__td">
+            <a class="oh-btn oh-btn--secondary oh-btn--sm"
+               href="{% url 'consulta-detalle' c.id %}">
+              {% if c.estado == "pendiente" %}💬 {% trans "Responder" %}{% else %}👁️ {% trans "Ver" %}{% endif %}
+            </a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="oh-empty">
+    <p class="oh-empty__title">{% trans "No hay consultas." %}</p>
+    <p class="oh-empty__subtitle">{% trans "Cuando un empleado escriba una consulta, va a aparecer acá." %}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "index.html" %}
+{% block content %}
+{% load static %}
+{% load i18n %}
+
+<section class="oh-wrapper oh-main__topbar">
+  <div class="oh-main__titlebar oh-main__titlebar--left">
+    <h1 class="oh-main__titlebar-title fw-bold">{% trans "Pedir vacaciones" %}</h1>
+  </div>
+  <div class="oh-main__titlebar oh-main__titlebar--right">
+    <a class="oh-btn oh-btn--secondary oh-btn--sm" href="{% url 'mis-vacaciones' %}">← {% trans "Volver" %}</a>
+  </div>
+</section>
+
+{# Los mensajes los renderiza index.html (bloque global) #}
+
+<div class="oh-wrapper">
+  <div class="row justify-content-center">
+    <div class="col-lg-7">
+      <div style="background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:24px;">
+        <div class="d-flex justify-content-between mb-3">
+          <div>
+            <small class="text-muted">{% trans "Tipo" %}</small>
+            <div class="fw-bold" style="color:#0F3F73;">{{ tipo.name|default:"—" }}</div>
+          </div>
+          <div class="text-end">
+            <small class="text-muted">{% trans "Disponible" %}</small>
+            <div class="fw-bold" style="color:#1BB5A4;">{{ disponible }} / {{ saldo_total }} {% trans "días" %}</div>
+          </div>
+        </div>
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="row g-3 mb-3">
+            <div class="col-md-6">
+              <label class="form-label fw-bold" for="start_date">{% trans "Primer día" %}</label>
+              <input class="form-control" type="date" id="start_date" name="start_date"
+                     value="{{ default_inicio }}" min="{{ hoy }}" required>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label fw-bold" for="end_date">{% trans "Último día" %}</label>
+              <input class="form-control" type="date" id="end_date" name="end_date"
+                     value="{{ default_fin }}" min="{{ hoy }}" required>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold" for="description">{% trans "Motivo (opcional)" %}</label>
+            <textarea class="form-control" id="description" name="description" rows="3"
+                      placeholder="{% trans 'Ej.: viaje familiar' %}"></textarea>
+          </div>
+
+          <div class="alert" style="background:#eefdfb;border:1px solid #1BB5A4;color:#0F3F73;">
+            {% trans "Elegí los días, enviá la solicitud y tu empleador la tiene que aprobar. Cuando la apruebe, los días aparecen con ✅ en el calendario." %}
+          </div>
+
+          <button type="submit" class="oh-btn oh-btn--primary w-100">
+            📨 {% trans "Enviar solicitud" %}
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

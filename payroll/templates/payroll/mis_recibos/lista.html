@@ -1,0 +1,78 @@
+{% extends "index.html" %}
+{% block content %}
+{% load static %}
+{% load i18n %}
+
+<section class="oh-wrapper oh-main__topbar">
+  <div class="oh-main__titlebar oh-main__titlebar--left">
+    <h1 class="oh-main__titlebar-title fw-bold">{% trans "Mis recibos de sueldo" %}</h1>
+  </div>
+  <div class="oh-main__titlebar oh-main__titlebar--right">
+    <span class="oh-badge oh-badge--secondary me-2">{% trans "Total" %}: {{ total }}</span>
+    <span class="oh-badge oh-badge--success">{% trans "Firmados" %}: {{ firmados }}</span>
+  </div>
+</section>
+
+{# Los mensajes los renderiza index.html (bloque global) #}
+
+<div class="oh-wrapper">
+  {% if filas %}
+  <div class="oh-sticky-table">
+    <div class="oh-sticky-table__table">
+      <div class="oh-sticky-table__thead">
+        <div class="oh-sticky-table__tr">
+          <div class="oh-sticky-table__th">{% trans "Período" %}</div>
+          <div class="oh-sticky-table__th">{% trans "Referencia" %}</div>
+          <div class="oh-sticky-table__th">{% trans "Bruto" %}</div>
+          <div class="oh-sticky-table__th">{% trans "Deducciones" %}</div>
+          <div class="oh-sticky-table__th">{% trans "Neto" %}</div>
+          <div class="oh-sticky-table__th">{% trans "Estado" %}</div>
+          <div class="oh-sticky-table__th">{% trans "Firma" %}</div>
+          <div class="oh-sticky-table__th">{% trans "Acciones" %}</div>
+        </div>
+      </div>
+      <div class="oh-sticky-table__tbody">
+        {% for fila in filas %}
+        <div class="oh-sticky-table__tr">
+          <div class="oh-sticky-table__td">{{ fila.periodo }}</div>
+          <div class="oh-sticky-table__td">{{ fila.recibo.reference|default:"—" }}</div>
+          <div class="oh-sticky-table__td">${{ fila.bruto|floatformat:2 }}</div>
+          <div class="oh-sticky-table__td">-${{ fila.deduccion|floatformat:2 }}</div>
+          <div class="oh-sticky-table__td fw-bold">${{ fila.neto|floatformat:2 }}</div>
+          <div class="oh-sticky-table__td">
+            <span class="oh-badge oh-badge--secondary">{{ fila.estado }}</span>
+          </div>
+          <div class="oh-sticky-table__td">
+            {% if fila.firmada %}
+              <span class="text-success">✅ {% trans "Firmado" %}
+                {% if fila.firmada.signed_at %}({{ fila.firmada.signed_at|date:"d/m/Y" }}){% endif %}
+              </span>
+            {% else %}
+              <span class="text-muted">{% trans "Sin firmar" %}</span>
+            {% endif %}
+          </div>
+          <div class="oh-sticky-table__td">
+            <a class="oh-btn oh-btn--secondary oh-btn--sm me-1"
+               href="{% url 'recibo-detalle' fila.recibo.id %}">{% trans "Ver" %}</a>
+            {% if not fila.firmada %}
+            <form method="post" action="{% url 'recibo-firmar' fila.recibo.id %}" class="d-inline">
+              {% csrf_token %}
+              <button type="submit" class="oh-btn oh-btn--primary oh-btn--sm">
+                {% trans "Firmar" %}
+              </button>
+            </form>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% else %}
+  <div class="oh-empty">
+    <p class="oh-empty__title">{% trans "Todavía no tenés recibos de sueldo." %}</p>
+    <p class="oh-empty__subtitle">{% trans "Cuando tu empleador genere tu recibo, va a aparecer acá." %}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
